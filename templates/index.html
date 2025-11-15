@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Shopper Chat</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        #chat-box {
+            background-color: white;
+            padding: 15px;
+            height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ccc;
+            margin-bottom: 10px;
+        }
+        .message {
+            margin-bottom: 10px;
+        }
+        .user {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h2>Smart Shopper Assistant</h2>
+    <div id="chat-box"></div>
+
+    <input type="text" id="question" placeholder="Tulis pertanyaan kamu..." style="width: 70%;">
+    <button onclick="sendQuestion()">Kirim</button>
+
+    <script>
+        async function sendQuestion() {
+            const question = document.getElementById("question").value;
+            if (!question) return;
+
+            // Tampilkan pertanyaan
+            const chatBox = document.getElementById("chat-box");
+            chatBox.innerHTML += `<div class="message"><span class="user">Kamu:</span> ${question}</div>`;
+            document.getElementById("question").value = "";
+
+            // Kirim ke server
+            const response = await fetch("/ask", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({question})
+            });
+
+            const data = await response.json();
+            chatBox.innerHTML += `<div class="message"><span class="user">Bot:</span> ${data.answer}</div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+    </script>
+</body>
+</html>
